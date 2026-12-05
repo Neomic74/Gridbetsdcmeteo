@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meteo F1 2026</title>
+<style>
+body{margin:0 auto;background:#0E1116;color:#fff;padding:18px;max-width:560px;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+h1{font-size:24px;text-align:center}
+select,button{width:100%;padding:14px;border-radius:12px;border:none;font-size:16px;margin-bottom:12px}
+select{background:#1A1F29;color:#fff}
+.btn-red{background:#E10600;color:#fff;font-weight:bold}
+.btn-out{background:transparent;color:#3A86FF;border:1px solid #3A86FF;font-weight:bold}
+.card{background:#1A1F29;border-radius:16px;padding:18px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.st{font-size:26px;font-weight:bold}
+.lbl{color:#8E9AAF;font-size:13px}
+.sec{color:#FFD60A}.hum{color:#8E9AAF}.plu{color:#3A86FF}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid #2a3140}
+.cote{color:#3A86FF;font-weight:bold;text-align:right}
+</style>
+</head>
+<body>
+<h1>Meteo F1 2026</h1>
+<select id="circuit">
+<option value="1">1. Albert Park</option>
+<option value="2">2. Shanghai</option>
+<option value="3">3. Suzuka</option>
+<option value="4">4. Bahrain</option>
+<option value="5">5. Jeddah</option>
+<option value="6">6. Monaco</option>
+<option value="7">7. Barcelona-Catalunya</option>
+<option value="8">8. Gilles Villeneuve</option>
+<option value="9">9. Red Bull Ring</option>
+<option value="10">10. Silverstone</option>
+<option value="11">11. Spa-Francorchamps</option>
+<option value="12">12. Hungaroring</option>
+<option value="13">13. Zandvoort</option>
+<option value="14">14. Monza</option>
+<option value="15">15. Baku</option>
+<option value="16">16. Marina Bay</option>
+<option value="17">17. Circuit of the Americas</option>
+<option value="18">18. Hermanos Rodriguez</option>
+<option value="19">19. Interlagos</option>
+<option value="20">20. Las Vegas Strip</option>
+<option value="21">21. Lusail</option>
+<option value="22">22. Yas Marina</option>
+</select>
+<button class="btn-red" onclick="tirer()">Tirer la meteo</button>
+<button class="btn-out" onclick="simuler()">Simuler 10000 courses</button>
+<div class="card" id="res"><div class="lbl">Choisissez un circuit puis tirez la meteo.</div></div>
+<script>
+var C = {
+ 1:["Albert Park","Tempere",0.20,0.88,0.07,0.05],
+ 2:["Shanghai","Continental",0.30,0.87,0.06,0.07],
+ 3:["Suzuka","Tropical",0.45,0.85,0.08,0.09],
+ 4:["Bahrain","Aride",0.35,0.97,0.01,0.02],
+ 5:["Jeddah","Aride",0.35,0.97,0.01,0.01],
+ 6:["Monaco","Mediterraneen",0.40,0.92,0.04,0.04],
+ 7:["Barcelona-Catalunya","Mediterraneen",0.40,0.93,0.04,0.04],
+ 8:["Gilles Villeneuve","Tempere",0.20,0.90,0.07,0.04],
+ 9:["Red Bull Ring","Continental",0.30,0.90,0.07,0.05],
+ 10:["Silverstone","Tempere",0.20,0.87,0.09,0.05],
+ 11:["Spa-Francorchamps","Tempere",0.20,0.87,0.08,0.05],
+ 12:["Hungaroring","Continental",0.30,0.91,0.06,0.05],
+ 13:["Zandvoort","Tempere",0.20,0.88,0.08,0.05],
+ 14:["Monza","Mediterraneen",0.40,0.91,0.05,0.05],
+ 15:["Baku","Mediterraneen",0.40,0.93,0.04,0.04],
+ 16:["Marina Bay","Tropical",0.45,0.77,0.12,0.11],
+ 17:["Circuit of the Americas","Continental",0.30,0.92,0.05,0.04],
+ 18:["Hermanos Rodriguez","Mediterraneen",0.40,0.90,0.06,0.05],
+ 19:["Interlagos","Tropical",0.45,0.87,0.07,0.07],
+ 20:["Las Vegas Strip","Aride",0.35,0.97,0.01,0.01],
+ 21:["Lusail","Aride",0.35,0.97,0.02,0.02],
+ 22:["Yas Marina","Aride",0.35,0.97,0.01,0.01]
+};
+var ETATS = ["Sec","Humide","Pluie"];
+var SC = [["Sec","Sec"],["Sec","Humide"],["Humide","Sec"],["Humide","Humide"],["Humide","Pluie"],["Pluie","Humide"],["Pluie","Pluie"]];
+var cls = {Sec:"sec",Humide:"hum",Pluie:"plu"};
+
+function tirerMeteo(Ps,Ph,Pp,T){
+  var r = Math.random(), tot = Ps+Ph+Pp, i;
+  if(r < Ps/tot){ i=0; } else if(r < (Ps+Ph)/tot){ i=1; } else { i=2; }
+  var j = i;
+  if(Math.random() < T){
+    if(i===0 || i===2){ j=1; } else { j = (Math.random()<0.5)?0:2; }
+  }
+  return [ETATS[i], ETATS[j]];
+}
+function theo(Ps,Ph,Pp,T){
+  return [Ps*(1-T), Ps*T, Ph*T/2, Ph*(1-T), Ph*T/2, Pp*T, Pp*(1-T)];
+}
+function tirer(){
+  var c = C[document.getElementById('circuit').value];
+  var d = tirerMeteo(c[3],c[4],c[5],c[2]);
+  var h = '<div class="lbl">'+c[0]+' - '+c[1]+'</div>';
+  h += '<div class="row" style="margin-top:10px">';
+  h += '<div><div class="lbl">Depart</div><div class="st '+cls[d[0]]+'">'+d[0]+'</div></div>';
+  h += '<div style="color:#8E9AAF;font-size:22px">-></div>';
+  h += '<div style="text-align:right"><div class="lbl">Arrivee</div><div class="st '+cls[d[1]]+'">'+d[1]+'</div></div>';
+  h += '</div><div class="scen">'+d[0]+' -> '+d[1]+'</div>';
+  document.getElementById('res').innerHTML = h;
+}
+function simuler(){
+  var c = C[document.getElementById('circuit').value];
+  var n = 10000, cnt = [0,0,0,0,0,0,0], t = theo(c[3],c[4],c[5],c[2]);
+  for(var k=0;k<n;k++){
+    var d = tirerMeteo(c[3],c[4],c[5],c[2]);
+    for(var s=0;s<7;s++){ if(d[0]===SC[s][0] && d[1]===SC[s][1]){ cnt[s]++; } }
+  }
+  var rows = '';
+  for(var s=0;s<7;s++){
+    var cote = t[s]>0 ? (1/t[s]).toFixed(1) : "inf";
+    rows += '<tr><td>'+SC[s][0]+' -> '+SC[s][1]+'</td><td>'+(cnt[s]/n*100).toFixed(1)+'%</td><td class="cote">'+cote+'</td></tr>';
+  }
+  document.getElementById('res').innerHTML = '<div class="lbl">Stats - '+c[0]+' ('+n+' courses)</div><table><tr><td class="lbl">Scenario</td><td class="lbl">Freq.</td><td class="cote">Cote</td></tr>'+rows+'</table>';
+}
+</script>
+</body>
+</html>
